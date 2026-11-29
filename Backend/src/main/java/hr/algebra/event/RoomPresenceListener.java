@@ -1,6 +1,6 @@
 package hr.algebra.event;
 
-import hr.algebra.controller.RoomSocketController;
+import hr.algebra.service.RoomDisconnectHandler;
 import hr.algebra.service.RoomPresence;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -11,17 +11,17 @@ import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 public class RoomPresenceListener {
 
     private final RoomPresence presence;
-    private final RoomSocketController socket;
+    private final RoomDisconnectHandler disconnects;
 
-    public RoomPresenceListener(RoomPresence presence, RoomSocketController socket) {
+    public RoomPresenceListener(RoomPresence presence, RoomDisconnectHandler disconnects) {
         this.presence = presence;
-        this.socket = socket;
+        this.disconnects = disconnects;
     }
 
-    // Closed tab or lost connection: remove the user and tell the others
+    // Closed tab or lost connection: remove the user after a short grace period (see RoomDisconnectHandler)
     @EventListener
     public void onDisconnect(SessionDisconnectEvent event) {
-        presence.remove(event.getSessionId()).ifPresent(socket::broadcastPresence);
+        disconnects.onDisconnect(event.getSessionId());
     }
 
     // Closed room: nobody is in it anymore
