@@ -9,6 +9,7 @@ import hr.algebra.exception.RoomJoinException;
 import hr.algebra.exception.UserNotFoundException;
 import hr.algebra.service.RoomJoinService;
 import hr.algebra.service.RoomPresence;
+import hr.algebra.service.RoomStateService;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageExceptionHandler;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -26,11 +27,18 @@ public class RoomSocketController {
     private final RoomJoinService joins;
     private final RoomPresence presence;
     private final SimpMessagingTemplate messaging;
+    private final RoomStateService states;
 
-    public RoomSocketController(RoomJoinService joins, RoomPresence presence, SimpMessagingTemplate messaging) {
+    public RoomSocketController(RoomJoinService joins, RoomPresence presence, SimpMessagingTemplate messaging,
+                                RoomStateService states) {
         this.joins = joins;
         this.presence = presence;
         this.messaging = messaging;
+        this.states = states;
+    }
+
+    public static String stateTopic(Long userId, Long roomId) {
+        return "/topic/users/" + userId + "/rooms/" + roomId;
     }
 
     public static String errorTopic(Principal user) {
@@ -39,8 +47,11 @@ public class RoomSocketController {
 
     @MessageMapping("/rooms/{roomId}/join")
     public void join(@DestinationVariable Long roomId, Principal user, SimpMessageHeaderAccessor headers) {
-        ParticipantResponse participant = joins.join(roomId, ((StompPrincipal) user).getUserId());
+        Long userId = ((StompPrincipal) user).getUserId();
+        ParticipantResponse participant = joins.join(roomId, userId);
         presence.add(headers.getSessionId(), roomId, participant);
+        // Current room state for the joining (or reconnecting) user, e.g. to resume the timer
+        messaging.convertAndSend(stateTopic(userId, roomId), states.state(roomId));
         broadcastPresence(roomId);
     }
 

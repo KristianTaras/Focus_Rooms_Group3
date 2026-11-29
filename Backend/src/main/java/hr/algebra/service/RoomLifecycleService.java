@@ -56,7 +56,7 @@ public class RoomLifecycleService {
         return new Result(started, closed);
     }
 
-    static Instant endTime(Room room) {
+    public static Instant endTime(Room room) {
         return room.getStartTime().plus(room.getDurationMinutes(), ChronoUnit.MINUTES);
     }
 }
