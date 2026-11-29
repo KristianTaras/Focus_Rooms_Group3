@@ -1,8 +1,10 @@
 package hr.algebra.service;
 
+import hr.algebra.event.RoomClosedEvent;
 import hr.algebra.model.Room;
 import hr.algebra.model.RoomStatus;
 import hr.algebra.repository.RoomSchedulingRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,10 +20,12 @@ public class RoomLifecycleService {
 
     private final RoomSchedulingRepository rooms;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
-    public RoomLifecycleService(RoomSchedulingRepository rooms, Clock clock) {
+    public RoomLifecycleService(RoomSchedulingRepository rooms, Clock clock, ApplicationEventPublisher events) {
         this.rooms = rooms;
         this.clock = clock;
+        this.events = events;
     }
 
     @Transactional
@@ -45,6 +49,7 @@ public class RoomLifecycleService {
         for (Room room : rooms.findByStatus(RoomStatus.ACTIVE)) {
             if (!endTime(room).isAfter(now)) {
                 room.close();
+                events.publishEvent(new RoomClosedEvent(room.getId(), now));
                 closed++;
             }
         }
