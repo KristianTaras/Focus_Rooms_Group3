@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import { useRoomPresence } from '../hooks/useRoomPresence'
 import ParticipantList from '../components/rooms/ParticipantList'
 import RoomCountdown from '../components/rooms/RoomCountdown'
 import RoomChat from '../components/rooms/RoomChat'
+import RatingModal from '../components/rooms/RatingModal'
 import './RoomPage.css'
 
 // Poruke s backenda prevedene na hrvatski
@@ -17,6 +19,7 @@ function RoomPage() {
   const { user } = useAuth()
   const { participants, status, error, timing, messages, chatError, sendMessage } =
     useRoomPresence(roomId, user.id)
+  const [ratingOpen, setRatingOpen] = useState(true)
 
   if (status !== 'joined') {
     return (
@@ -34,6 +37,8 @@ function RoomPage() {
 
           {status !== 'connecting' && <Link to="/">← Natrag na početnu</Link>}
         </div>
+
+        <RatingModal open={status === 'closed' && ratingOpen} onSkip={() => setRatingOpen(false)} />
       </>
     )
   }
