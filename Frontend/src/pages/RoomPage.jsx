@@ -3,6 +3,8 @@ import { useAuth } from '../context/authContext'
 import { useRoomPresence } from '../hooks/useRoomPresence'
 import ParticipantList from '../components/rooms/ParticipantList'
 import RoomCountdown from '../components/rooms/RoomCountdown'
+import RoomChat from '../components/rooms/RoomChat'
+import './RoomPage.css'
 
 // Poruke s backenda prevedene na hrvatski
 const ERROR_MESSAGES = {
@@ -13,32 +15,52 @@ const ERROR_MESSAGES = {
 function RoomPage() {
   const { roomId } = useParams()
   const { user } = useAuth()
-  const { participants, status, error, timing } = useRoomPresence(roomId, user.id)
+  const { participants, status, error, timing, messages, chatError, sendMessage } =
+    useRoomPresence(roomId, user.id)
+
+  if (status !== 'joined') {
+    return (
+      <>
+        <h1 className="page-title">Soba #{roomId}</h1>
+
+        <div className="card">
+          {status === 'connecting' && <p>Spajanje na sobu…</p>}
+
+          {status === 'error' && (
+            <p className="server-error">{ERROR_MESSAGES[error] || error}</p>
+          )}
+
+          {status === 'closed' && <p className="notice">Soba je zatvorena.</p>}
+
+          {status !== 'connecting' && <Link to="/">← Natrag na početnu</Link>}
+        </div>
+      </>
+    )
+  }
 
   return (
     <>
       <h1 className="page-title">Soba #{roomId}</h1>
 
-      <div className="card">
-        {status === 'connecting' && <p>Spajanje na sobu…</p>}
-
-        {status === 'error' && (
-          <p className="server-error">{ERROR_MESSAGES[error] || error}</p>
-        )}
-
-        {status === 'closed' && <p className="notice">Soba je zatvorena.</p>}
-
-        {status === 'joined' && timing && (
+      {timing && (
+        <div className="card">
           <RoomCountdown startsAt={timing.startsAt} endsAt={timing.endsAt} />
-        )}
+        </div>
+      )}
 
-        {status === 'joined' && (
+      <div className="room-grid">
+        <div className="card">
+          <RoomChat
+            messages={messages}
+            currentUserId={user.id}
+            onSend={sendMessage}
+            error={chatError}
+          />
+        </div>
+
+        <div className="card">
           <ParticipantList participants={participants} currentUserId={user.id} />
-        )}
-
-        {status !== 'joined' && status !== 'connecting' && (
-          <Link to="/">← Natrag na početnu</Link>
-        )}
+        </div>
       </div>
     </>
   )
