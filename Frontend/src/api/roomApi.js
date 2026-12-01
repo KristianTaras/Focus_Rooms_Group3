@@ -1,0 +1,28 @@
+function errorMessage(status, data) {
+  if (status === 400) {
+    if (data.startTime) return 'Termin ne smije biti u prošlosti'
+    if (data.durationMinutes || data.error) return 'Trajanje mora biti od 15 do 240 minuta, u koracima od 15'
+    return 'Provjeri unesene podatke'
+  }
+  if (status === 404) return 'Korisnik ne postoji, prijavi se ponovo'
+  if (status >= 500) return 'Server nije dostupan, pokušaj kasnije'
+  return 'Nešto nije u redu, pokušaj ponovo'
+}
+
+export async function createRoom({ hostId, startTime, durationMinutes }) {
+  let response
+  try {
+    response = await fetch('/api/rooms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hostId, startTime, durationMinutes }),
+    })
+  } catch {
+    throw new Error('Server nije dostupan, pokušaj kasnije')
+  }
+
+  if (response.ok) return response.json()
+
+  const data = await response.json().catch(() => ({}))
+  throw new Error(errorMessage(response.status, data))
+}

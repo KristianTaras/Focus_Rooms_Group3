@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { createRoom } from '../../api/roomApi'
+import { useAuth } from '../../context/authContext'
 import { useAuthForm } from '../auth/useAuthForm'
 import { validateRoom, DURATION_OPTIONS } from '../../validation/roomValidation'
 import {
@@ -23,21 +25,21 @@ function validateRoomForm(values) {
   return validateRoom({ ...values, time: toTime(values) })
 }
 
-// Privremeno dok ne postoji API za kreiranje sobe
-async function saveRoomLocally(values) {
-  const room = {
-    startTime: toStartInstant(values.date, toTime(values)),
-    durationMinutes: Number(values.durationMinutes),
-  }
-  console.log('Soba za spremanje:', room)
-  return room
-}
-
 function RoomScheduleForm() {
+  const { user } = useAuth()
   const [dateOptions] = useState(() => upcomingDates(30))
   const [savedRoom, setSavedRoom] = useState(null)
+
+  function saveRoom(values) {
+    return createRoom({
+      hostId: user.id,
+      startTime: toStartInstant(values.date, toTime(values)),
+      durationMinutes: Number(values.durationMinutes),
+    })
+  }
+
   const { values, errors, serverError, submitting, handleChange, handleSubmit } =
-    useAuthForm(EMPTY_ROOM, validateRoomForm, saveRoomLocally, setSavedRoom)
+    useAuthForm(EMPTY_ROOM, validateRoomForm, saveRoom, setSavedRoom)
 
   function handleFieldChange(event) {
     setSavedRoom(null)
