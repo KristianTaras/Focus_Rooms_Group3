@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage'
 import NewRoomPage from './pages/NewRoomPage'
 import ProfilePage from './pages/ProfilePage'
 import OnboardingPage from './pages/OnboardingPage'
+import RoomPage from './pages/RoomPage'
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
               <Route index element={<HomePage />} />
               <Route path="profil" element={<ProfilePage />} />
               <Route path="sobe/nova" element={<NewRoomPage />} />
+              <Route path="sobe/:roomId" element={<RoomPage />} />
             </Route>
           </Route>
 
