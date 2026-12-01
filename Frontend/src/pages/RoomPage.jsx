@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import { useRoomPresence } from '../hooks/useRoomPresence'
@@ -5,6 +6,7 @@ import ParticipantList from '../components/rooms/ParticipantList'
 import RoomCountdown from '../components/rooms/RoomCountdown'
 import RoomChat from '../components/rooms/RoomChat'
 import RoomSummary from '../components/rooms/RoomSummary'
+import RatingModal from '../components/rooms/RatingModal'
 import './RoomPage.css'
 
 // Poruke s backenda prevedene na hrvatski
@@ -27,6 +29,7 @@ function RoomPage() {
     attendees,
     closedAt,
   } = useRoomPresence(roomId, user.id)
+  const [ratingOpen, setRatingOpen] = useState(true)
 
   if (status === 'closed') {
     return (
@@ -39,6 +42,9 @@ function RoomPage() {
           messageCount={messages.length}
           currentUserId={user.id}
         />
+
+        {/* Skočni prozor za ocjenu (G3FR-299) iznad sažetka */}
+        <RatingModal open={ratingOpen} onSkip={() => setRatingOpen(false)} />
       </>
     )
   }
