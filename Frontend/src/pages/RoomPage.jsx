@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import { useRoomPresence } from '../hooks/useRoomPresence'
 import ParticipantList from '../components/rooms/ParticipantList'
+import RoomCountdown from '../components/rooms/RoomCountdown'
 
 // Poruke s backenda prevedene na hrvatski
 const ERROR_MESSAGES = {
@@ -12,7 +13,7 @@ const ERROR_MESSAGES = {
 function RoomPage() {
   const { roomId } = useParams()
   const { user } = useAuth()
-  const { participants, status, error } = useRoomPresence(roomId, user.id)
+  const { participants, status, error, timing } = useRoomPresence(roomId, user.id)
 
   return (
     <>
@@ -26,6 +27,10 @@ function RoomPage() {
         )}
 
         {status === 'closed' && <p className="notice">Soba je zatvorena.</p>}
+
+        {status === 'joined' && timing && (
+          <RoomCountdown startsAt={timing.startsAt} endsAt={timing.endsAt} />
+        )}
 
         {status === 'joined' && (
           <ParticipantList participants={participants} currentUserId={user.id} />
