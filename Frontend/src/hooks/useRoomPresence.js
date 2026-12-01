@@ -20,6 +20,8 @@ export function useRoomPresence(roomId, userId) {
   const [timing, setTiming] = useState(null)
   const [messages, setMessages] = useState([])
   const [chatError, setChatError] = useState(null)
+  const [attendees, setAttendees] = useState([])
+  const [closedAt, setClosedAt] = useState(null)
   const clientRef = useRef(null)
 
   useEffect(() => {
@@ -40,6 +42,12 @@ export function useRoomPresence(roomId, userId) {
           joined = true
           setParticipants(message.participants)
           setStatus('joined')
+          // Pamtimo svakoga tko je bio u sobi, i kad izađe – za sažetak na kraju
+          setAttendees((current) => {
+            const byId = new Map(current.map((p) => [p.userId, p]))
+            message.participants.forEach((p) => byId.set(p.userId, p))
+            return [...byId.values()]
+          })
         }
 
         if (message.type === 'CHAT') {
@@ -50,6 +58,7 @@ export function useRoomPresence(roomId, userId) {
         }
 
         if (message.type === 'ROOM_CLOSED') {
+          setClosedAt(toMs(message.at))
           setStatus('closed')
           client.deactivate()
         }
@@ -128,5 +137,15 @@ export function useRoomPresence(roomId, userId) {
     return true
   }
 
-  return { participants, status, error, timing, messages, chatError, sendMessage }
+  return {
+    participants,
+    status,
+    error,
+    timing,
+    messages,
+    chatError,
+    sendMessage,
+    attendees,
+    closedAt,
+  }
 }
