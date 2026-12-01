@@ -1,0 +1,28 @@
+.rating-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.rating-modal {
+  width: 100%;
+  max-width: 420px;
+}
+
+.rating-modal__title {
+  margin: 0;
+}
+
+.rating-modal__text {
+  margin: 8px 0 20px;
+  color: var(--color-text-muted);
+}
+
+.rating-modal__skip {
+  display: block;
+  margin: 16px auto 0;
+}
