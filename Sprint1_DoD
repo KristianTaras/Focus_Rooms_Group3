@@ -1,0 +1,8 @@
+###Definition of Done
+
+Kod je napisan, pregledan (code review) i spojen u main preko odobrenog pull requesta.
+Aplikacija se pokreće (docker compose up i backend + frontend) bez grešaka.
+Funkcionalnost radi u pregledniku prema opisu priče i kriterijima prihvaćanja.
+QA taskovi su odrađeni: osnovni testovi prolaze, a poznate greške su ispravljene ili zabilježene.
+Nema hardkodiranih lozinki ili ključeva u kodu, a validacija unosa radi.
+Svi taskovi i priča su u Jiri označeni kao Done, a promjena je pokazana timu na pregledu.
