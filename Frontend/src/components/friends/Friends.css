@@ -1,0 +1,116 @@
+.friends-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.friends-panel__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  font-size: 14px;
+}
+
+.friends-panel__close,
+.friends-panel__close:hover:not(:disabled) {
+  margin-left: auto;
+  padding: 0 4px;
+  background: none;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.friends-panel__subtitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.friends-panel__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--color-danger);
+  font-size: 12px;
+}
+
+.friend-requests,
+.friend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.friend-request {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-shell);
+}
+
+.friend-request__name {
+  font-weight: 600;
+}
+
+.friend-request__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.friend-request__actions button {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.friend-request__reject {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.friend-list__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.friend-list__avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.add-friend {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.add-friend__button {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.add-friend__state {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}

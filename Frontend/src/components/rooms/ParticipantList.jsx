@@ -1,3 +1,4 @@
+import AddFriendButton from '../friends/AddFriendButton'
 import './ParticipantList.css'
 
 function initials(name) {
@@ -26,6 +27,9 @@ function ParticipantList({ participants, currentUserId }) {
                   {participant.username}
                   {isMe && <span className="participant__me"> (ti)</span>}
                 </span>
+                {!isMe && currentUserId && (
+                  <AddFriendButton userId={currentUserId} otherUserId={participant.userId} />
+                )}
                 <span className="status-dot status-dot--online" title="U sobi" />
               </li>
             )
