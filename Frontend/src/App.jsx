@@ -8,6 +8,7 @@ import NewRoomPage from './pages/NewRoomPage'
 import ProfilePage from './pages/ProfilePage'
 import OnboardingPage from './pages/OnboardingPage'
 import RoomPage from './pages/RoomPage'
+import SettingsPage from './pages/SettingsPage'
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
             <Route element={<AppLayout />}>
               <Route index element={<HomePage />} />
               <Route path="profil" element={<ProfilePage />} />
+              <Route path="postavke" element={<SettingsPage />} />
               <Route path="sobe/nova" element={<NewRoomPage />} />
               <Route path="sobe/:roomId" element={<RoomPage />} />
             </Route>
