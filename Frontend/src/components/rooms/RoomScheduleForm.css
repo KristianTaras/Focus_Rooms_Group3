@@ -23,3 +23,32 @@
   background: rgba(2, 117, 174, 0.08);
   color: var(--color-text);
 }
+
+.room-form__summary p {
+  margin: 0;
+}
+
+.room-form__privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.room-form__privacy input {
+  width: auto;
+  margin-top: 2px;
+}
+
+.room-form__privacy small {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.room-form__saved {
+  margin: 0;
+}
+
+.room-form__saved .notice {
+  margin: 0;
+}
