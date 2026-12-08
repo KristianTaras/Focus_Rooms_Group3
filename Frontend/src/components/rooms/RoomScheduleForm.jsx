@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { createRoom, fetchSubjects } from '../../api/roomApi'
 import { useAuth } from '../../context/authContext'
 import { useAuthForm } from '../auth/useAuthForm'
 import { validateRoom, DURATION_OPTIONS } from '../../validation/roomValidation'
 import RoomBadges from './RoomBadges'
+import InviteFriendsPicker from './InviteFriendsPicker'
 import {
   HOURS,
   MINUTES,
@@ -15,7 +17,9 @@ import {
 } from './roomTime'
 import './RoomScheduleForm.css'
 
-const EMPTY_ROOM = { date: '', hour: '', minute: '00', durationMinutes: '60', subjectId: '', isPrivate: false }
+const EMPTY_ROOM = {
+  date: '', hour: '', minute: '00', durationMinutes: '60', subjectId: '', isPrivate: false, inviteeIds: [],
+}
 
 function toTime({ hour, minute }) {
   return hour ? `${hour}:${minute}` : ''
@@ -31,6 +35,7 @@ function RoomScheduleForm() {
   const [dateOptions] = useState(() => upcomingDates(30))
   const [subjects, setSubjects] = useState([])
   const [savedRoom, setSavedRoom] = useState(null)
+  const [invitedCount, setInvitedCount] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -47,6 +52,10 @@ function RoomScheduleForm() {
       durationMinutes: Number(values.durationMinutes),
       subjectId: values.subjectId ? Number(values.subjectId) : null,
       isPrivate: values.isPrivate,
+      inviteeIds: values.inviteeIds,
+    }).then((room) => {
+      setInvitedCount(values.inviteeIds.length)
+      return room
     })
   }
 
@@ -61,6 +70,11 @@ function RoomScheduleForm() {
   // useAuthForm čita event.target.value, pa prekidač šaljemo u istom obliku
   function handlePrivacyChange(event) {
     handleFieldChange({ target: { name: 'isPrivate', value: event.target.checked } })
+  }
+
+  // Odabir prijatelja nije input, pa ga forma dobiva kao { name, value } (G3FR-371)
+  function handleInviteesChange(ids) {
+    handleFieldChange({ target: { name: 'inviteeIds', value: ids } })
   }
 
   const time = toTime(values)
@@ -127,6 +141,8 @@ function RoomScheduleForm() {
         </span>
       </label>
 
+      <InviteFriendsPicker userId={user.id} selectedIds={values.inviteeIds} onChange={handleInviteesChange} />
+
       {values.date && time && (
         <div className="room-form__summary">
           <p>
@@ -142,8 +158,12 @@ function RoomScheduleForm() {
 
       {savedRoom && (
         <div className="room-form__saved card">
-          <p className="notice">Termin je zakazan</p>
+          <p className="notice">
+            Termin je zakazan
+            {invitedCount > 0 && ` · poslano pozivnica: ${invitedCount}`}
+          </p>
           <RoomBadges subjectName={savedRoom.subjectName} isPrivate={savedRoom.isPrivate} />
+          <Link to={`/sobe/${savedRoom.id}`}>Otvori sobu #{savedRoom.id} →</Link>
         </div>
       )}
     </form>
