@@ -1,0 +1,28 @@
+.room-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.room-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.room-badge--theme {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+.room-badge--private {
+  background: rgba(208, 113, 4, 0.14);
+  color: var(--color-warning);
+}
+
+.room-badge--public {
+  background: rgba(63, 159, 2, 0.14);
+  color: var(--color-success);
+}

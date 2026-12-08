@@ -24,6 +24,41 @@
   color: var(--color-text);
 }
 
+.room-form__summary p {
+  margin: 0;
+}
+
+.room-form__privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.room-form__privacy input {
+  width: auto;
+  margin-top: 2px;
+}
+
+.room-form__privacy small {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.room-form__saved {
+  margin: 0;
+}
+
+.room-form__saved .notice {
+  margin: 0;
+}
+
+.room-form__saved a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .room-form__hint {
   color: var(--color-text-muted);
   font-size: 14px;
@@ -56,21 +91,4 @@
   align-items: center;
   gap: 6px;
   cursor: pointer;
-}
-
-.room-form__saved {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-}
-
-.room-form__saved .notice {
-  margin: 0;
-}
-
-.room-form__saved a {
-  color: var(--color-primary);
-  font-weight: 600;
-  text-decoration: none;
 }
