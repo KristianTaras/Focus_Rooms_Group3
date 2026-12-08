@@ -45,7 +45,7 @@ function VisibilityToggle({ userId }) {
       <p className="settings-hint">
         {isPublic
           ? 'Drugi korisnici te mogu pronaći i vidjeti tvoje podatke.'
-          : 'Tvoj profil je skriven od drugih korisnika.'}
+          : 'Tvoj profil mogu pronaći samo tvoji prijatelji.'}
       </p>
       {error && <p className="field-error" role="alert">{error}</p>}
     </section>

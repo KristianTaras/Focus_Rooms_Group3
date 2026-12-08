@@ -1,6 +1,6 @@
 function FriendList({ friends }) {
   if (friends.length === 0) {
-    return <p className="sidebar-section__empty">Još nemaš prijatelja. Dodaj ih iz sobe za učenje.</p>
+    return <p className="sidebar-section__empty">Još nemaš prijatelja. Pronađi ih na stranici „Pronađi ljude” ili u sobi za učenje.</p>
   }
 
   return (
