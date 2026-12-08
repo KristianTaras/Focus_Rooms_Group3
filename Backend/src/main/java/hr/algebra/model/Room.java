@@ -22,6 +22,15 @@ public class Room {
     @JoinColumn(name = "host_id")
     private User host;
 
+    // Tema sobe iz kataloga predmeta; soba je može i nemati
+    @ManyToOne
+    @JoinColumn(name = "subject_id")
+    private Subject subject;
+
+    // U privatnu sobu ulaze samo domaćin i njegovi prijatelji
+    @Column(name = "is_private", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean privateRoom = false;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private RoomStatus status = RoomStatus.SCHEDULED;
@@ -36,6 +45,12 @@ public class Room {
 
     public User getHost() { return host; }
     public void setHost(User host) { this.host = host; }
+
+    public Subject getSubject() { return subject; }
+    public void setSubject(Subject subject) { this.subject = subject; }
+
+    public boolean isPrivate() { return privateRoom; }
+    public void setPrivate(boolean privateRoom) { this.privateRoom = privateRoom; }
 
     public RoomStatus getStatus() { return status; }
 

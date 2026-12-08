@@ -13,6 +13,7 @@ import './RoomPage.css'
 const ERROR_MESSAGES = {
   'Room not found': 'Soba ne postoji.',
   'Room is not active': 'Soba trenutno nije aktivna.',
+  'Room is private': 'Soba je privatna. Ulaze samo domaćin i njegovi prijatelji.',
 }
 
 function RoomPage() {

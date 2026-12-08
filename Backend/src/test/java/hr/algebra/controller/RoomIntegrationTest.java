@@ -1,7 +1,9 @@
 package hr.algebra.controller;
 
+import hr.algebra.model.Subject;
 import hr.algebra.model.User;
 import hr.algebra.repository.RoomRepository;
+import hr.algebra.repository.SubjectRepository;
 import hr.algebra.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,12 +38,19 @@ class RoomIntegrationTest {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private SubjectRepository subjectRepository;
+
     private Long hostId;
+    private Long subjectId;
 
     @BeforeEach
     void setUp() {
         roomRepository.deleteAll();
         userRepository.deleteAll();
+        subjectId = subjectRepository.findByName("Matematika 1")
+                .orElseGet(this::saveMathSubject)
+                .getId();
 
         User host = new User();
         host.setEmail("host@example.com");
@@ -59,6 +68,21 @@ class RoomIntegrationTest {
         String body = """
                 {"hostId":%d,"startTime":"%s","durationMinutes":%d}
                 """.formatted(hostId, startTime, durationMinutes);
+        return mockMvc.perform(post("/api/rooms")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
+    }
+
+    private Subject saveMathSubject() {
+        Subject subject = new Subject();
+        subject.setName("Matematika 1");
+        return subjectRepository.save(subject);
+    }
+
+    private ResultActions createRoom(Long hostId, Long subjectId, boolean isPrivate) throws Exception {
+        String body = """
+                {"hostId":%d,"startTime":"%s","durationMinutes":60,"subjectId":%s,"isPrivate":%b}
+                """.formatted(hostId, tomorrow(), subjectId, isPrivate);
         return mockMvc.perform(post("/api/rooms")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body));
@@ -114,5 +138,45 @@ class RoomIntegrationTest {
         createRoom(hostId + 999, tomorrow(), 60)
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("User not found"));
+    }
+
+    // ---------- theme and privacy (G3FR-370) ----------
+
+    @Test
+    void create_withThemeAndPrivacy_savesBoth() throws Exception {
+        createRoom(hostId, subjectId, true)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.subjectId").value(subjectId))
+                .andExpect(jsonPath("$.subjectName").value("Matematika 1"))
+                .andExpect(jsonPath("$.isPrivate").value(true));
+
+        assertThat(roomRepository.findAll().get(0).isPrivate()).isTrue();
+    }
+
+    @Test
+    void create_withoutThemeAndPrivacy_roomIsPublicAndWithoutTheme() throws Exception {
+        createRoom(hostId, tomorrow(), 60)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.subjectId").doesNotExist())
+                .andExpect(jsonPath("$.isPrivate").value(false));
+
+        assertThat(roomRepository.findAll().get(0).isPrivate()).isFalse();
+    }
+
+    @Test
+    void create_publicRoomWithTheme_isAllowed() throws Exception {
+        createRoom(hostId, subjectId, false)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.subjectName").value("Matematika 1"))
+                .andExpect(jsonPath("$.isPrivate").value(false));
+    }
+
+    @Test
+    void create_unknownTheme_returns400() throws Exception {
+        createRoom(hostId, subjectId + 9999, false)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Subject not found"));
+
+        assertThat(roomRepository.count()).isZero();
     }
 }

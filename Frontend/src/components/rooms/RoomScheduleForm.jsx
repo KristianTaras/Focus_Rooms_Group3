@@ -1,8 +1,9 @@
-import { useState } from 'react'
-import { createRoom } from '../../api/roomApi'
+import { useEffect, useState } from 'react'
+import { createRoom, fetchSubjects } from '../../api/roomApi'
 import { useAuth } from '../../context/authContext'
 import { useAuthForm } from '../auth/useAuthForm'
 import { validateRoom, DURATION_OPTIONS } from '../../validation/roomValidation'
+import RoomBadges from './RoomBadges'
 import {
   HOURS,
   MINUTES,
@@ -14,7 +15,7 @@ import {
 } from './roomTime'
 import './RoomScheduleForm.css'
 
-const EMPTY_ROOM = { date: '', hour: '', minute: '00', durationMinutes: '60' }
+const EMPTY_ROOM = { date: '', hour: '', minute: '00', durationMinutes: '60', subjectId: '', isPrivate: false }
 
 function toTime({ hour, minute }) {
   return hour ? `${hour}:${minute}` : ''
@@ -28,13 +29,24 @@ function validateRoomForm(values) {
 function RoomScheduleForm() {
   const { user } = useAuth()
   const [dateOptions] = useState(() => upcomingDates(30))
+  const [subjects, setSubjects] = useState([])
   const [savedRoom, setSavedRoom] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    fetchSubjects().then((list) => {
+      if (active) setSubjects(list)
+    })
+    return () => { active = false }
+  }, [])
 
   function saveRoom(values) {
     return createRoom({
       hostId: user.id,
       startTime: toStartInstant(values.date, toTime(values)),
       durationMinutes: Number(values.durationMinutes),
+      subjectId: values.subjectId ? Number(values.subjectId) : null,
+      isPrivate: values.isPrivate,
     })
   }
 
@@ -46,8 +58,14 @@ function RoomScheduleForm() {
     handleChange(event)
   }
 
+  // useAuthForm čita event.target.value, pa prekidač šaljemo u istom obliku
+  function handlePrivacyChange(event) {
+    handleFieldChange({ target: { name: 'isPrivate', value: event.target.checked } })
+  }
+
   const time = toTime(values)
   const duration = Number(values.durationMinutes)
+  const selectedSubject = subjects.find((subject) => String(subject.id) === values.subjectId)
 
   return (
     <form className="auth-form room-form" onSubmit={handleSubmit} noValidate>
@@ -91,16 +109,43 @@ function RoomScheduleForm() {
         {errors.durationMinutes && <span className="field-error">{errors.durationMinutes}</span>}
       </div>
 
+      <div className="form-field">
+        <label htmlFor="subjectId">Tema</label>
+        <select id="subjectId" name="subjectId" value={values.subjectId} onChange={handleFieldChange}>
+          <option value="">Bez teme</option>
+          {subjects.map((subject) => (
+            <option key={subject.id} value={subject.id}>{subject.name}</option>
+          ))}
+        </select>
+      </div>
+
+      <label className="room-form__privacy">
+        <input type="checkbox" name="isPrivate" checked={values.isPrivate} onChange={handlePrivacyChange} />
+        <span>
+          Privatna soba
+          <small>Ulaze samo tvoji prijatelji</small>
+        </span>
+      </label>
+
       {values.date && time && (
-        <p className="room-form__summary">
-          {formatDate(values.date)} od <strong>{time}</strong> do{' '}
-          <strong>{formatEndTime(values.date, time, duration)}</strong> ({formatDuration(duration)})
-        </p>
+        <div className="room-form__summary">
+          <p>
+            {formatDate(values.date)} od <strong>{time}</strong> do{' '}
+            <strong>{formatEndTime(values.date, time, duration)}</strong> ({formatDuration(duration)})
+          </p>
+          <RoomBadges subjectName={selectedSubject?.name} isPrivate={values.isPrivate} />
+        </div>
       )}
 
       {serverError && <p className="server-error">{serverError}</p>}
       <button type="submit" disabled={submitting}>Zakaži sobu</button>
-      {savedRoom && <p className="notice">Termin je zakazan</p>}
+
+      {savedRoom && (
+        <div className="room-form__saved card">
+          <p className="notice">Termin je zakazan</p>
+          <RoomBadges subjectName={savedRoom.subjectName} isPrivate={savedRoom.isPrivate} />
+        </div>
+      )}
     </form>
   )
 }
