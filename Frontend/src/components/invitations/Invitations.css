@@ -1,0 +1,91 @@
+.invitations-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.invitations-panel__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  font-size: 14px;
+}
+
+.invitations-panel__close,
+.invitations-panel__close:hover:not(:disabled) {
+  margin-left: auto;
+  padding: 0 4px;
+  background: none;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.invitations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invitation {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-shell);
+  font-size: 14px;
+}
+
+.invitation__title,
+.invitation__time {
+  margin: 0;
+}
+
+.invitation__time {
+  opacity: 0.8;
+  font-size: 13px;
+}
+
+.invitation__live {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.invitation__actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.invitation__actions button {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.invitation__reject {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.invitation__reject:hover:not(:disabled) {
+  background: var(--color-shell-light);
+}
+
+.invitation__link {
+  margin-top: 2px;
+  color: #8fd3ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.invitation__link:hover {
+  text-decoration: underline;
+}

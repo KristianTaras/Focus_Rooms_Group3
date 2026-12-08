@@ -1,5 +1,7 @@
 function errorMessage(status, data) {
   if (status === 400) {
+    if (data.error === 'You can only invite your friends') return 'Možeš pozvati samo prijatelje'
+    if (data.error === 'Invited user not found') return 'Pozvani korisnik više ne postoji'
     if (data.startTime) return 'Termin ne smije biti u prošlosti'
     if (data.durationMinutes || data.error) return 'Trajanje mora biti od 15 do 240 minuta, u koracima od 15'
     return 'Provjeri unesene podatke'
@@ -9,13 +11,13 @@ function errorMessage(status, data) {
   return 'Nešto nije u redu, pokušaj ponovo'
 }
 
-export async function createRoom({ hostId, startTime, durationMinutes }) {
+export async function createRoom({ hostId, startTime, durationMinutes, inviteeIds = [] }) {
   let response
   try {
     response = await fetch('/api/rooms', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ hostId, startTime, durationMinutes }),
+      body: JSON.stringify({ hostId, startTime, durationMinutes, inviteeIds }),
     })
   } catch {
     throw new Error('Server nije dostupan, pokušaj kasnije')

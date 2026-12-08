@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/authContext'
 import FriendsPanel from '../friends/FriendsPanel'
+import InvitationsPanel from '../invitations/InvitationsPanel'
 
 function initials(name) {
   return name.slice(0, 2).toUpperCase()
@@ -25,6 +26,11 @@ function Sidebar() {
             <span className="status-dot status-dot--online" /> Online
           </p>
         </div>
+      </section>
+
+      <section className="sidebar-section">
+        <h3 className="sidebar-section__title">Pozivnice</h3>
+        <InvitationsPanel userId={user.id} />
       </section>
 
       <section className="sidebar-section">

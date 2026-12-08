@@ -39,7 +39,10 @@ function FriendsPanel({ userId }) {
   }, [reload])
 
   const handleNotification = useCallback((notification) => {
-    setNotice(notificationText(notification))
+    const text = notificationText(notification)
+    // Istim kanalom stižu i pozivnice u sobe (G3FR-371) – njih prikazuje InvitationsPanel
+    if (!text) return
+    setNotice(text)
     reload()
   }, [reload])
 

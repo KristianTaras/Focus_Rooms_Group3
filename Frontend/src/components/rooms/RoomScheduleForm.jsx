@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { createRoom } from '../../api/roomApi'
 import { useAuth } from '../../context/authContext'
 import { useAuthForm } from '../auth/useAuthForm'
@@ -12,9 +13,10 @@ import {
   toStartInstant,
   upcomingDates,
 } from './roomTime'
+import InviteFriendsPicker from './InviteFriendsPicker'
 import './RoomScheduleForm.css'
 
-const EMPTY_ROOM = { date: '', hour: '', minute: '00', durationMinutes: '60' }
+const EMPTY_ROOM = { date: '', hour: '', minute: '00', durationMinutes: '60', inviteeIds: [] }
 
 function toTime({ hour, minute }) {
   return hour ? `${hour}:${minute}` : ''
@@ -29,12 +31,17 @@ function RoomScheduleForm() {
   const { user } = useAuth()
   const [dateOptions] = useState(() => upcomingDates(30))
   const [savedRoom, setSavedRoom] = useState(null)
+  const [invitedCount, setInvitedCount] = useState(0)
 
   function saveRoom(values) {
     return createRoom({
       hostId: user.id,
       startTime: toStartInstant(values.date, toTime(values)),
       durationMinutes: Number(values.durationMinutes),
+      inviteeIds: values.inviteeIds,
+    }).then((room) => {
+      setInvitedCount(values.inviteeIds.length)
+      return room
     })
   }
 
@@ -44,6 +51,11 @@ function RoomScheduleForm() {
   function handleFieldChange(event) {
     setSavedRoom(null)
     handleChange(event)
+  }
+
+  // Odabir prijatelja nije input, pa ga forma dobiva kao { name, value }
+  function handleInviteesChange(ids) {
+    handleFieldChange({ target: { name: 'inviteeIds', value: ids } })
   }
 
   const time = toTime(values)
@@ -91,6 +103,8 @@ function RoomScheduleForm() {
         {errors.durationMinutes && <span className="field-error">{errors.durationMinutes}</span>}
       </div>
 
+      <InviteFriendsPicker userId={user.id} selectedIds={values.inviteeIds} onChange={handleInviteesChange} />
+
       {values.date && time && (
         <p className="room-form__summary">
           {formatDate(values.date)} od <strong>{time}</strong> do{' '}
@@ -100,7 +114,15 @@ function RoomScheduleForm() {
 
       {serverError && <p className="server-error">{serverError}</p>}
       <button type="submit" disabled={submitting}>Zakaži sobu</button>
-      {savedRoom && <p className="notice">Termin je zakazan</p>}
+      {savedRoom && (
+        <div className="room-form__saved">
+          <p className="notice">
+            Termin je zakazan
+            {invitedCount > 0 && ` · poslano pozivnica: ${invitedCount}`}
+          </p>
+          <Link to={`/sobe/${savedRoom.id}`}>Otvori sobu #{savedRoom.id} →</Link>
+        </div>
+      )}
     </form>
   )
 }
