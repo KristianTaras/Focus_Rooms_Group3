@@ -1,0 +1,147 @@
+.history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.history-filters .form-field {
+  flex: 1 1 160px;
+}
+
+.history-filters__reset,
+.history-filters__reset:hover:not(:disabled) {
+  /* margin, a ne padding: globalni .link-button na hover postavlja padding na 0, pa bi gumb skočio */
+  margin-bottom: 10px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.history-card:hover {
+  border-color: var(--color-primary);
+  background: rgba(2, 117, 174, 0.04);
+}
+
+.history-card__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-card__date {
+  margin: 0;
+  font-weight: 600;
+}
+
+.history-card__meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.history-card .room-badges {
+  margin: 0;
+}
+
+.history-card__arrow {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.history-empty {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* Zapis sobe */
+.record-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.record-info p {
+  margin: 0;
+}
+
+.record-section-title {
+  margin: 20px 0 8px;
+  font-size: 17px;
+}
+
+.record-participants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.record-participants li {
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: var(--color-bg);
+  font-size: 14px;
+}
+
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  list-style: none;
+}
+
+.transcript-line {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 8px;
+}
+
+.transcript-line__time {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.transcript-line__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.record-back {
+  display: inline-block;
+  margin-top: 20px;
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}

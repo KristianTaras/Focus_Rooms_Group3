@@ -6,6 +6,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Početna', end: true },
   { to: '/sobe/nova', label: 'Nova soba' },
   { to: '/ljudi', label: 'Pronađi ljude' },
+  { to: '/povijest', label: 'Povijest' },
   { to: '/profil', label: 'Moj profil' },
   { to: '/postavke', label: 'Postavke' },
 ]
