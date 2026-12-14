@@ -114,3 +114,23 @@
   font-size: 13px;
   color: var(--color-text-muted);
 }
+
+.friend-list__name {
+  flex: 1;
+}
+
+.friend-list__remove,
+.friend-list__remove:hover:not(:disabled) {
+  padding: 0 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  opacity: 0.6;
+}
+
+.friend-list__remove:hover:not(:disabled),
+.friend-list__remove:focus-visible {
+  opacity: 1;
+  color: var(--color-danger);
+}

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  acceptFriendRequest, getFriends, getReceivedRequests, rejectFriendRequest,
+  acceptFriendRequest, getFriends, getReceivedRequests, rejectFriendRequest, removeFriend,
 } from '../../api/friendsApi'
 import { useFriendNotifications } from '../../hooks/useFriendNotifications'
 import FriendRequestList from './FriendRequestList'
 import FriendList from './FriendList'
+import ConfirmDialog from '../ui/ConfirmDialog'
 import './Friends.css'
 
 function notificationText(notification) {
@@ -21,6 +22,7 @@ function FriendsPanel({ userId }) {
   const [notice, setNotice] = useState(null)
   const [error, setError] = useState(null)
   const [busyId, setBusyId] = useState(null)
+  const [toRemove, setToRemove] = useState(null)
 
   const reload = useCallback(async () => {
     try {
@@ -39,6 +41,11 @@ function FriendsPanel({ userId }) {
   }, [reload])
 
   const handleNotification = useCallback((notification) => {
+    // G3FR-366: drugi korisnik je uklonio prijateljstvo – samo osvježi popis, bez obavijesti
+    if (notification.type === 'FRIEND_REMOVED') {
+      reload()
+      return
+    }
     const text = notificationText(notification)
     // Istim kanalom stižu i pozivnice u sobe (G3FR-371) – njih prikazuje InvitationsPanel
     if (!text) return
@@ -61,6 +68,12 @@ function FriendsPanel({ userId }) {
     }
   }
 
+  async function handleRemove() {
+    await removeFriend(userId, toRemove.userId)
+    setToRemove(null)
+    await reload()
+  }
+
   return (
     <div className="friends-panel">
       {notice && (
@@ -78,7 +91,16 @@ function FriendsPanel({ userId }) {
       <FriendRequestList requests={requests} busyId={busyId}
         onAccept={(r) => respond(r, acceptFriendRequest)}
         onReject={(r) => respond(r, rejectFriendRequest)} />
-      <FriendList friends={friends} />
+      <FriendList friends={friends} onRemove={setToRemove} />
+      {toRemove && (
+        <ConfirmDialog
+          title="Ukloniti prijatelja?"
+          message={`${toRemove.username} više neće biti na tvom popisu prijatelja, a ni ti na njegovom.`}
+          confirmLabel="Ukloni"
+          onConfirm={handleRemove}
+          onCancel={() => setToRemove(null)}
+        />
+      )}
       {error && <p className="field-error" role="alert">{error}</p>}
     </div>
   )

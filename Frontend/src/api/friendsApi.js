@@ -8,6 +8,8 @@ const MESSAGES = {
   'Friend request is no longer pending': 'Na zahtjev je već odgovoreno',
   'Friend request not found': 'Zahtjev više ne postoji',
   'Only the recipient can respond to this friend request': 'Na ovaj zahtjev ne možeš odgovoriti',
+  'You are not friends': 'Više niste prijatelji',
+  'You cannot remove yourself': 'Ne možeš ukloniti sebe',
 }
 
 function errorMessage(status, data) {
@@ -24,7 +26,7 @@ async function request(url, options = {}) {
   } catch {
     throw new Error('Server nije dostupan, pokušaj kasnije')
   }
-  if (response.ok) return response.json()
+  if (response.ok) return response.status === 204 ? null : response.json()
   const data = await response.json().catch(() => ({}))
   throw new Error(errorMessage(response.status, data))
 }
@@ -55,4 +57,9 @@ export function getFriends(userId) {
 
 export function getRelation(userId, otherUserId) {
   return request(`/api/users/${userId}/friends/${otherUserId}/relation`)
+}
+
+// Uklanja prijateljstvo kod oba korisnika (G3FR-366)
+export function removeFriend(userId, friendId) {
+  return request(`/api/users/${userId}/friends/${friendId}`, { method: 'DELETE' })
 }

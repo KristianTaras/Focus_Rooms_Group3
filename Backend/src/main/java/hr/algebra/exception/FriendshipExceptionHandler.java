@@ -22,6 +22,11 @@ public class FriendshipExceptionHandler {
         return error(HttpStatus.CONFLICT, ex);
     }
 
+    @ExceptionHandler(NotFriendsException.class)
+    public ResponseEntity<Map<String, String>> notFriends(NotFriendsException ex) {
+        return error(HttpStatus.NOT_FOUND, ex);
+    }
+
     @ExceptionHandler(FriendRequestNotFoundException.class)
     public ResponseEntity<Map<String, String>> notFound(FriendRequestNotFoundException ex) {
         return error(HttpStatus.NOT_FOUND, ex);
