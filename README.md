@@ -53,3 +53,9 @@ Frontend radi na http://localhost:5173.
 | Kreacijski | Factory Method (Tino) | `Backend/src/main/java/hr/algebra/account/AccountClosure.java` (podklase `DeactivationClosure`, `DeletionClosure`) | Deaktivacija i brisanje imaju isti tijek (promijeni račun, objavi što se dogodilo), ali svaka stvara drugi događaj (`AccountDeactivatedEvent`, `AccountDeletedEvent`). | Zajednički tijek ostaje u nadklasi (`close()`), a podklasa u metodi `createEvent()` bira koji objekt nastaje. Nova vrsta zatvaranja računa je samo nova podklasa. |
 | Strukturni | Facade (Tino) | `Backend/src/main/java/hr/algebra/account/AccountFacade.java` | Brisanje računa dira lozinku, korisnika, prijateljstva, profil, sliku, postavke, ocjene i pozivnice. | Controller poziva jednu metodu (`deactivate`, `reactivate`, `delete`), a fasada skriva sve podsustave i izvodi ih u jednoj transakciji. |
 | Ponašajni | Observer (Tino) | `Backend/src/main/java/hr/algebra/account/cleanup/*Listener.java` (npr. `FriendshipCleanupListener`) | Kad se račun izbriše, više neovisnih dijelova sustava mora reagirati. | `AccountClosure` samo objavi `AccountDeletedEvent`, a svaki listener (`@EventListener`) počisti svoje podatke. Nova reakcija je novi listener, a objavljivač se ne mijenja. |
+
+### Uklanjanje prijatelja (G3FR-366, Kristian Tino Taraš)
+
+| Kategorija | Obrazac | Klasa | Problem koji rješava | Zašto baš taj obrazac |
+|---|---|---|---|---|
+| Ponašajni | Observer (Tino) | `Backend/src/main/java/hr/algebra/friend/FriendRemovalService.java` (subjekt), `Backend/src/main/java/hr/algebra/friend/FriendNotifier.java` i `Frontend/src/components/friends/FriendsPanel.jsx` (promatrači) | Kad jedan korisnik ukloni prijatelja, drugi mora odmah vidjeti promijenjen popis. | Servis samo objavi događaj `FRIEND_REMOVED`; notifier ga pošalje WebSocketom, a panel kod drugog korisnika, koji je pretplaćen na obavijesti, osvježi popis. Servis ne zna tko reagira. |

@@ -41,7 +41,8 @@ function FriendsPanel({ userId }) {
   }, [reload])
 
   const handleNotification = useCallback((notification) => {
-    // G3FR-366: drugi korisnik je uklonio prijateljstvo – samo osvježi popis, bez obavijesti
+    // Design pattern: Observer - Tino (G3FR-366). Panel je pretplatnik (observer) na kanal obavijesti:
+    // kad drugi korisnik ukloni prijateljstvo, samo osvježi popis, bez obavijesti
     if (notification.type === 'FRIEND_REMOVED') {
       reload()
       return

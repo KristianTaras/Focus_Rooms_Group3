@@ -50,6 +50,10 @@ public class FriendRemovalService {
         // Every row between the two users goes (also old rejected requests), so they can start again from zero
         friendships.deleteAll(between);
 
+        // #Design pattern: Observer (behavioral) - Tino
+        // This service is the subject: it only publishes FRIEND_REMOVED and does not know who reacts.
+        // FriendNotifier (observer, @TransactionalEventListener) sends it to the other user over WebSocket
+        // after the deletion is saved; a new reaction would be a new listener, this class stays the same.
         events.publishEvent(new FriendRequestEvent(FriendNotification.FRIEND_REMOVED, friendId, removed));
     }
 }
