@@ -8,7 +8,7 @@ function formatTime(ms) {
 }
 
 // Ekran koji se prikaže kad backend zatvori sobu
-function RoomSummary({ timing, closedAt, attendees, messageCount, currentUserId }) {
+function RoomSummary({ roomId, timing, closedAt, attendees, messageCount, currentUserId }) {
   const others = attendees.filter((person) => person.userId !== currentUserId)
   const minutes = timing ? Math.round((timing.endsAt - timing.startsAt) / 60000) : null
 
@@ -46,6 +46,11 @@ function RoomSummary({ timing, closedAt, attendees, messageCount, currentUserId 
       </p>
 
       <div className="room-summary__actions">
+        {roomId && (
+          <Link to={`/povijest/${roomId}`} className="button-link button-link--secondary">
+            Pogledaj zapis
+          </Link>
+        )}
         <Link to="/" className="button-link">
           Natrag na početnu
         </Link>

@@ -10,6 +10,8 @@ import OnboardingPage from './pages/OnboardingPage'
 import RoomPage from './pages/RoomPage'
 import SettingsPage from './pages/SettingsPage'
 import FindPeoplePage from './pages/FindPeoplePage'
+import HistoryPage from './pages/HistoryPage'
+import RoomRecordPage from './pages/RoomRecordPage'
 
 function App() {
   return (
@@ -26,6 +28,8 @@ function App() {
               <Route path="profil" element={<ProfilePage />} />
               <Route path="postavke" element={<SettingsPage />} />
               <Route path="ljudi" element={<FindPeoplePage />} />
+              <Route path="povijest" element={<HistoryPage />} />
+              <Route path="povijest/:roomId" element={<RoomRecordPage />} />
               <Route path="sobe/nova" element={<NewRoomPage />} />
               <Route path="sobe/:roomId" element={<RoomPage />} />
             </Route>

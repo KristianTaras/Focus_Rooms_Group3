@@ -37,6 +37,7 @@ function RoomPage() {
       <>
         <h1 className="page-title">Soba #{roomId}</h1>
         <RoomSummary
+          roomId={roomId}
           timing={timing}
           closedAt={closedAt}
           attendees={attendees}
