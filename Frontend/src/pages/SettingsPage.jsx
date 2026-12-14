@@ -2,6 +2,8 @@ import { useAuth } from '../context/authContext'
 import AvatarUpload from '../components/settings/AvatarUpload'
 import VisibilityToggle from '../components/settings/VisibilityToggle'
 import PasswordForm from '../components/settings/PasswordForm'
+import AccountSection from '../components/account/AccountSection'
+import '../components/account/Account.css'
 import '../components/settings/Settings.css'
 
 function SettingsPage() {
@@ -14,6 +16,7 @@ function SettingsPage() {
         <AvatarUpload userId={user.id} username={user.username} />
         <VisibilityToggle userId={user.id} />
         <PasswordForm userId={user.id} />
+        <AccountSection userId={user.id} />
       </div>
     </>
   )

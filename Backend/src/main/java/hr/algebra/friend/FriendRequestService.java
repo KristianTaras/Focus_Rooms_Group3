@@ -42,7 +42,9 @@ public class FriendRequestService {
             throw new FriendRequestException("You cannot send a friend request to yourself");
         }
         User requester = users.findById(requesterId).orElseThrow(UserNotFoundException::new);
-        User addressee = users.findById(addresseeId).orElseThrow(UserNotFoundException::new);
+        User addressee = users.findById(addresseeId)
+                .filter(User::isActive) // G3FR-363: no requests to deactivated or deleted accounts
+                .orElseThrow(UserNotFoundException::new);
 
         List<Friendship> existing = friendships.findBetween(requesterId, addresseeId);
         rejectIfBlocked(existing, requesterId);
