@@ -5,7 +5,7 @@ import hr.algebra.repository.RatingAnonymizationRepository;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-// Observer (see FriendshipCleanupListener): keeps the scores, removes the user's comments.
+// Observer - Tino (see FriendshipCleanupListener): keeps the scores, removes the user's comments.
 // Rooms and chat messages are not touched: they point to the anonymized user row.
 @Component
 public class RatingAnonymizationListener {

@@ -7,7 +7,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import java.time.Clock;
 import java.time.Instant;
 
-// #Design pattern: Factory Method (creational)
+// #Design pattern: Factory Method (creational) - Tino
 // Problem: deactivating and deleting an account follow the same flow (change the account,
 //   then announce what happened), but each produces a different event object.
 // Solution: the common flow lives here in close(); each subclass overrides the factory method

@@ -5,7 +5,7 @@ import hr.algebra.repository.FriendshipRepository;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-// #Design pattern: Observer (behavioral)
+// #Design pattern: Observer (behavioral) - Tino
 // Problem: when an account is deleted, several independent parts of the system must react
 //   (friendships, profile data, ratings, invitations). If AccountFacade called each of them
 //   directly, it would have to know about all of them and change every time a new part is added.

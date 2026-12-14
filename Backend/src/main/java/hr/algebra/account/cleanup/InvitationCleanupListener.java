@@ -5,7 +5,7 @@ import hr.algebra.repository.InvitationCleanupRepository;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-// Observer (see FriendshipCleanupListener): a deleted user can no longer answer room invitations
+// Observer - Tino (see FriendshipCleanupListener): a deleted user can no longer answer room invitations
 @Component
 public class InvitationCleanupListener {
 

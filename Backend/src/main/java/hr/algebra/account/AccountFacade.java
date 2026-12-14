@@ -11,7 +11,7 @@ import hr.algebra.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// #Design pattern: Facade (structural)
+// #Design pattern: Facade (structural) - Tino
 // Problem: deleting an account touches many parts of the system: password check, the user row,
 //   friendships, profile, profile image, settings, ratings and invitations.
 // Solution: the controller calls one simple method (deactivate, reactivate, delete) and this class

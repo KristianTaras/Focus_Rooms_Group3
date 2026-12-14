@@ -7,7 +7,7 @@ import hr.algebra.repository.UserSettingsRepository;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-// Observer (see FriendshipCleanupListener): removes profile, chosen subjects, profile image and settings
+// Observer - Tino (see FriendshipCleanupListener): removes profile, chosen subjects, profile image and settings
 @Component
 public class ProfileDataCleanupListener {
 
