@@ -43,3 +43,13 @@ Frontend radi na http://localhost:5173.
 - Backend i frontend: `Ctrl + C` u terminalu
 - Baza: `docker compose down` (podaci ostaju spremljeni)
 - Baza i brisanje svih podataka: `docker compose down -v`
+
+## Oblikovni obrasci (Design Patterns)
+
+### Račun: deaktivacija i brisanje (G3FR-363, Kristian Tino Taraš)
+
+| Kategorija | Obrazac | Klasa | Problem koji rješava | Zašto baš taj obrazac |
+|---|---|---|---|---|
+| Kreacijski | Factory Method (Tino) | `Backend/src/main/java/hr/algebra/account/AccountClosure.java` (podklase `DeactivationClosure`, `DeletionClosure`) | Deaktivacija i brisanje imaju isti tijek (promijeni račun, objavi što se dogodilo), ali svaka stvara drugi događaj (`AccountDeactivatedEvent`, `AccountDeletedEvent`). | Zajednički tijek ostaje u nadklasi (`close()`), a podklasa u metodi `createEvent()` bira koji objekt nastaje. Nova vrsta zatvaranja računa je samo nova podklasa. |
+| Strukturni | Facade (Tino) | `Backend/src/main/java/hr/algebra/account/AccountFacade.java` | Brisanje računa dira lozinku, korisnika, prijateljstva, profil, sliku, postavke, ocjene i pozivnice. | Controller poziva jednu metodu (`deactivate`, `reactivate`, `delete`), a fasada skriva sve podsustave i izvodi ih u jednoj transakciji. |
+| Ponašajni | Observer (Tino) | `Backend/src/main/java/hr/algebra/account/cleanup/*Listener.java` (npr. `FriendshipCleanupListener`) | Kad se račun izbriše, više neovisnih dijelova sustava mora reagirati. | `AccountClosure` samo objavi `AccountDeletedEvent`, a svaki listener (`@EventListener`) počisti svoje podatke. Nova reakcija je novi listener, a objavljivač se ne mijenja. |

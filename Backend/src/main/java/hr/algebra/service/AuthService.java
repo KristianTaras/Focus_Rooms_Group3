@@ -3,8 +3,10 @@ package hr.algebra.service;
 import hr.algebra.dto.LoginRequest;
 import hr.algebra.dto.RegisterRequest;
 import hr.algebra.dto.UserResponse;
+import hr.algebra.exception.AccountDeactivatedException;
 import hr.algebra.exception.DuplicateUserException;
 import hr.algebra.exception.InvalidCredentialsException;
+import hr.algebra.model.AccountStatus;
 import hr.algebra.model.User;
 import hr.algebra.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -42,6 +44,13 @@ public class AuthService {
         User u = users.findByEmail(r.email().trim().toLowerCase())
                 .orElseThrow(InvalidCredentialsException::new);
         if(!encoder.matches(r.password(), u.getPasswordHash())){
+            throw new InvalidCredentialsException();
+        }
+        // G3FR-363: a deactivated account must be reactivated first; a deleted one cannot log in
+        if(u.getStatus() == AccountStatus.DEACTIVATED){
+            throw new AccountDeactivatedException();
+        }
+        if(u.getStatus() == AccountStatus.DELETED){
             throw new InvalidCredentialsException();
         }
         return UserResponse.from(u);

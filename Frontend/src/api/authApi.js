@@ -1,4 +1,7 @@
+import { ACCOUNT_DEACTIVATED_MESSAGE } from './accountApi'
+
 function errorMessage(status, data) {
+  if (status === 403 && data.error === 'Account is deactivated') return ACCOUNT_DEACTIVATED_MESSAGE
   if (status === 401) return 'Pogrešan email ili lozinka'
   if (status === 409) {
     if (data.error === 'Email already exists') return 'Taj email je već registriran'

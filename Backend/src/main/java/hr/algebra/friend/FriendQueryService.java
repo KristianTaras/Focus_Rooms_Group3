@@ -45,6 +45,7 @@ public class FriendQueryService {
         requireUser(userId);
         return friendships.findAcceptedFor(userId).stream()
                 .map(f -> otherUser(f, userId))
+                .filter(User::isActive) // G3FR-363: deactivated friends are hidden until they come back
                 .map(u -> new FriendResponse(u.getId(), u.getUsername()))
                 .sorted(Comparator.comparing(FriendResponse::username, String.CASE_INSENSITIVE_ORDER))
                 .toList();

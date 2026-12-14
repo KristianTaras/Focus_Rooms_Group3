@@ -1,0 +1,59 @@
+.account-dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.account-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(440px, 100%);
+}
+
+.account-dialog h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.account-dialog__text {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.account-dialog__actions,
+.account-section__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.account-section__actions {
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+
+.account-dialog__cancel,
+.account-dialog__cancel:hover:not(:disabled),
+.account-section__deactivate,
+.account-section__deactivate:hover:not(:disabled) {
+  background: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.button-danger,
+.button-danger:hover:not(:disabled) {
+  background: var(--color-danger);
+}
+
+.reactivate-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
