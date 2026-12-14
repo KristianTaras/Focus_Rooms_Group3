@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import './ConfirmDialog.css'
 
 // Općeniti dijalog potvrde (npr. uklanjanje prijatelja). Escape ili "Odustani" zatvara bez promjene.
-function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCancel }) {
+// tone="primary" daje plavi gumb za potvrdu (npr. poziv), a zadani crveni je za uklanjanje
+function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCancel, tone = 'danger' }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const cancelRef = useRef(null)
@@ -37,7 +38,12 @@ function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCancel }) {
           <button type="button" ref={cancelRef} className="confirm-dialog__cancel" onClick={onCancel} disabled={busy}>
             Odustani
           </button>
-          <button type="button" className="confirm-dialog__confirm" onClick={handleConfirm} disabled={busy}>
+          <button
+            type="button"
+            className={`confirm-dialog__confirm${tone === 'primary' ? ' confirm-dialog__confirm--primary' : ''}`}
+            onClick={handleConfirm}
+            disabled={busy}
+          >
             {confirmLabel}
           </button>
         </div>

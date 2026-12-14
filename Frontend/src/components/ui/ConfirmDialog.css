@@ -43,3 +43,8 @@
 .confirm-dialog__confirm:hover:not(:disabled) {
   background: var(--color-danger);
 }
+
+.confirm-dialog__confirm--primary,
+.confirm-dialog__confirm--primary:hover:not(:disabled) {
+  background: var(--color-primary);
+}

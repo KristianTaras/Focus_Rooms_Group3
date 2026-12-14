@@ -14,9 +14,24 @@ const pending = {
   status: 'PENDING', startTime: '2026-12-20T17:30:00Z', durationMinutes: 90, roomStatus: 'SCHEDULED',
   createdAt: '2026-12-08T19:00:00Z',
 }
+const study = {
+  id: 3, senderId: 9, senderUsername: 'ana_h', recipientId: 7, recipientUsername: 'grga',
+  message: 'Učimo zajedno Baze?', status: 'PENDING', createdAt: '2026-12-14T17:00:00Z',
+}
 
 function json(data, status = 200) {
   return { ok: status < 400, status, json: () => Promise.resolve(data) }
+}
+
+// Server: odvojeno pozivnice u sobe i pozivi na učenje; POST odgovori se mogu zadati
+function mockServer({ rooms = [], studies = [], post = null } = {}) {
+  const state = { rooms, studies }
+  globalThis.fetch = vi.fn((url, options = {}) => {
+    if (options.method === 'POST') return Promise.resolve(post ? post(url, state) : json({}))
+    if (url.endsWith('/study-invitations')) return Promise.resolve(json(state.studies))
+    return Promise.resolve(json(state.rooms))
+  })
+  return state
 }
 
 function renderPanel() {
@@ -34,16 +49,18 @@ afterEach(() => {
 })
 
 describe('InvitationsPanel', () => {
-  it('bez pozivnica prikazuje poruku', async () => {
-    globalThis.fetch = vi.fn(() => Promise.resolve(json([])))
+  it('bez pozivnica prikazuje poruku i učitava obje vrste', async () => {
+    mockServer()
     renderPanel()
 
     expect(await screen.findByText('Nemaš pozivnica.')).toBeTruthy()
-    expect(globalThis.fetch.mock.calls[0][0]).toBe('/api/users/7/invitations')
+    const urls = globalThis.fetch.mock.calls.map(([url]) => url)
+    expect(urls).toContain('/api/users/7/invitations')
+    expect(urls).toContain('/api/users/7/study-invitations')
   })
 
-  it('prikazuje pozivnicu s domaćinom, trajanjem i gumbima', async () => {
-    globalThis.fetch = vi.fn(() => Promise.resolve(json([pending])))
+  it('prikazuje pozivnicu u sobu s domaćinom, trajanjem i gumbima', async () => {
+    mockServer({ rooms: [pending] })
     renderPanel()
 
     expect(await screen.findByText('kiki')).toBeTruthy()
@@ -52,14 +69,13 @@ describe('InvitationsPanel', () => {
     expect(screen.getByRole('button', { name: 'Odbij' })).toBeTruthy()
   })
 
-  it('Prihvati šalje zahtjev i nakon toga nudi link na sobu', async () => {
-    let accepted = false
-    globalThis.fetch = vi.fn((url, options = {}) => {
-      if (options.method === 'POST') {
-        accepted = true
-        return Promise.resolve(json({ ...pending, status: 'ACCEPTED' }))
-      }
-      return Promise.resolve(json([accepted ? { ...pending, status: 'ACCEPTED' } : pending]))
+  it('Prihvati pozivnicu u sobu nudi link na sobu', async () => {
+    mockServer({
+      rooms: [pending],
+      post: (url, state) => {
+        state.rooms = [{ ...pending, status: 'ACCEPTED' }]
+        return json(state.rooms[0])
+      },
     })
     renderPanel()
 
@@ -70,55 +86,120 @@ describe('InvitationsPanel', () => {
     expect(globalThis.fetch.mock.calls.some(([url]) => url === '/api/users/7/invitations/3/accept')).toBe(true)
   })
 
-  it('Odbij šalje zahtjev i pozivnica nestaje', async () => {
-    let rejected = false
-    globalThis.fetch = vi.fn((url, options = {}) => {
-      if (options.method === 'POST') {
-        rejected = true
-        return Promise.resolve(json({ ...pending, status: 'REJECTED' }))
-      }
-      return Promise.resolve(json(rejected ? [] : [pending]))
+  it('prikazuje poziv na zajedničko učenje s porukom', async () => {
+    mockServer({ studies: [study] })
+    renderPanel()
+
+    expect(await screen.findByText('ana_h')).toBeTruthy()
+    expect(screen.getByText(/te poziva na zajedničko učenje/)).toBeTruthy()
+    expect(screen.getByText('„Učimo zajedno Baze?”')).toBeTruthy()
+  })
+
+  it('Prihvati poziv na učenje šalje zahtjev i poziv nestaje', async () => {
+    mockServer({
+      studies: [study],
+      post: (url, state) => {
+        state.studies = []
+        return json({ ...study, status: 'ACCEPTED' })
+      },
+    })
+    renderPanel()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Prihvati' }))
+
+    expect(await screen.findByText('Nemaš pozivnica.')).toBeTruthy()
+    expect(globalThis.fetch.mock.calls.some(([url]) => url === '/api/users/7/study-invitations/3/accept')).toBe(true)
+  })
+
+  it('Odbij poziv na učenje šalje zahtjev', async () => {
+    mockServer({
+      studies: [study],
+      post: (url, state) => {
+        state.studies = []
+        return json({ ...study, status: 'REJECTED' })
+      },
     })
     renderPanel()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Odbij' }))
 
     expect(await screen.findByText('Nemaš pozivnica.')).toBeTruthy()
-    expect(globalThis.fetch.mock.calls.some(([url]) => url === '/api/users/7/invitations/3/reject')).toBe(true)
+    expect(globalThis.fetch.mock.calls.some(([url]) => url === '/api/users/7/study-invitations/3/reject')).toBe(true)
   })
 
-  it('obavijest o novoj pozivnici prikazuje poruku i ponovo učitava popis', async () => {
-    globalThis.fetch = vi.fn()
-      .mockResolvedValueOnce(json([]))
-      .mockResolvedValueOnce(json([pending]))
+  it('obavijest o novoj pozivnici u sobu prikazuje poruku i ponovo učitava', async () => {
+    const state = mockServer()
     renderPanel()
     await screen.findByText('Nemaš pozivnica.')
+    state.rooms = [pending]
 
     act(() => notify({ type: 'ROOM_INVITATION_RECEIVED', invitation: pending }))
 
-    expect(await screen.findByRole('status')).toBeTruthy()
-    expect(screen.getByRole('status').textContent).toContain('kiki te poziva u sobu')
+    expect((await screen.findByRole('status')).textContent).toContain('kiki te poziva u sobu')
     await waitFor(() => expect(screen.getByRole('button', { name: 'Prihvati' })).toBeTruthy())
   })
 
-  it('obavijesti o prijateljstvima ignorira', async () => {
-    globalThis.fetch = vi.fn(() => Promise.resolve(json([])))
+  it('obavijest o pozivu na učenje i o prihvaćenom pozivu', async () => {
+    const state = mockServer()
     renderPanel()
     await screen.findByText('Nemaš pozivnica.')
+    state.studies = [study]
+
+    act(() => notify({ type: 'STUDY_GROUP_INVITATION_RECEIVED', invitation: study }))
+    expect((await screen.findByRole('status')).textContent).toContain('ana_h te poziva na zajedničko učenje')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Prihvati' })).toBeTruthy())
+
+    act(() => notify({ type: 'STUDY_GROUP_INVITATION_ACCEPTED', invitation: { ...study, recipientUsername: 'kiki' } }))
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toContain('kiki je prihvatio tvoj poziv na učenje'))
+  })
+
+  it('obavijest nestaje nakon što se odgovori na poziv', async () => {
+    const state = mockServer({
+      post: (url, current) => {
+        current.studies = []
+        return json({ ...study, status: 'ACCEPTED' })
+      },
+    })
+    renderPanel()
+    await screen.findByText('Nemaš pozivnica.')
+    state.studies = [study]
+
+    act(() => notify({ type: 'STUDY_GROUP_INVITATION_RECEIVED', invitation: study }))
+    expect(await screen.findByRole('status')).toBeTruthy()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Prihvati' }))
+
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull())
+  })
+
+  it('obavijest ostaje ako odgovor ne uspije', async () => {
+    const state = mockServer({ post: () => json({ error: 'Invitation not found' }, 404) })
+    renderPanel()
+    await screen.findByText('Nemaš pozivnica.')
+    state.studies = [study]
+
+    act(() => notify({ type: 'STUDY_GROUP_INVITATION_RECEIVED', invitation: study }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Odbij' }))
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Poziv više ne postoji'))
+    expect(screen.getByRole('status')).toBeTruthy()
+  })
+
+  it('obavijesti o prijateljstvima ignorira', async () => {
+    mockServer()
+    renderPanel()
+    await screen.findByText('Nemaš pozivnica.')
+    const callsBefore = globalThis.fetch.mock.calls.length
 
     act(() => notify({ type: 'FRIEND_REQUEST_RECEIVED', request: {} }))
 
     expect(screen.queryByRole('status')).toBeNull()
-    expect(globalThis.fetch).toHaveBeenCalledTimes(1)
+    expect(globalThis.fetch.mock.calls.length).toBe(callsBefore)
   })
 
   it('prevodi grešku servera', async () => {
-    globalThis.fetch = vi.fn((url, options = {}) => {
-      if (options.method === 'POST') {
-        return Promise.resolve(json({ error: 'Room is already closed' }, 409))
-      }
-      return Promise.resolve(json([pending]))
-    })
+    mockServer({ rooms: [pending], post: () => json({ error: 'Room is already closed' }, 409) })
     renderPanel()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Prihvati' }))

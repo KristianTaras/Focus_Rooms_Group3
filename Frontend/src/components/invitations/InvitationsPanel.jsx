@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { acceptInvitation, getInvitations, rejectInvitation } from '../../api/invitationsApi'
+import {
+  acceptStudyInvitation,
+  getStudyInvitations,
+  rejectStudyInvitation,
+} from '../../api/studyInvitationsApi'
 import { useFriendNotifications } from '../../hooks/useFriendNotifications'
 import { formatDuration } from '../rooms/roomTime'
 import './Invitations.css'
@@ -14,16 +19,28 @@ function formatStart(isoTime) {
   return `${day} ${dm} u ${time}`
 }
 
-// Primljene pozivnice u bočnoj traci: Prihvati / Odbij, a prihvaćene imaju link na sobu (G3FR-371)
+// Tekst obavijesti koja stiže kanalom obavijesti, ili null ako se ne odnosi na pozivnice
+function notificationText({ type, invitation }) {
+  if (type === 'ROOM_INVITATION_RECEIVED') return `${invitation.hostUsername} te poziva u sobu`
+  if (type === 'STUDY_GROUP_INVITATION_RECEIVED') return `${invitation.senderUsername} te poziva na zajedničko učenje`
+  if (type === 'STUDY_GROUP_INVITATION_ACCEPTED') return `${invitation.recipientUsername} je prihvatio tvoj poziv na učenje`
+  return null
+}
+
+// Primljene pozivnice u bočnoj traci: pozivi na zajedničko učenje (G3FR-369) i pozivnice u sobe
+// (G3FR-371). Na obje se odgovara s Prihvati / Odbij, a prihvaćene sobe imaju link.
 function InvitationsPanel({ userId }) {
   const [invitations, setInvitations] = useState([])
+  const [studyInvitations, setStudyInvitations] = useState([])
   const [notice, setNotice] = useState(null)
   const [error, setError] = useState(null)
   const [busyId, setBusyId] = useState(null)
 
   const reload = useCallback(async () => {
     try {
-      setInvitations(await getInvitations(userId))
+      const [rooms, study] = await Promise.all([getInvitations(userId), getStudyInvitations(userId)])
+      setInvitations(rooms)
+      setStudyInvitations(study)
       setError(null)
     } catch (e) {
       setError(e.message)
@@ -37,18 +54,22 @@ function InvitationsPanel({ userId }) {
 
   // Nove pozivnice stižu istim kanalom kao obavijesti o prijateljstvima
   const handleNotification = useCallback((notification) => {
-    if (notification.type !== 'ROOM_INVITATION_RECEIVED') return
-    setNotice(`${notification.invitation.hostUsername} te poziva u sobu`)
+    const text = notificationText(notification)
+    if (!text) return
+    setNotice(text)
     reload()
   }, [reload])
 
   useFriendNotifications(userId, handleNotification)
 
-  async function respond(invitation, action) {
-    setBusyId(invitation.id)
+  // key razlikuje pozivnice u sobu i pozive na učenje koji imaju isti id
+  async function respond(invitation, action, key = `room-${invitation.id}`) {
+    setBusyId(key)
     setError(null)
     try {
       await action(userId, invitation.id)
+      // Na pozivnicu je odgovoreno, pa obavijest "… te poziva" više nije potrebna
+      setNotice(null)
       await reload()
     } catch (e) {
       setError(e.message)
@@ -67,10 +88,36 @@ function InvitationsPanel({ userId }) {
         </p>
       )}
 
-      {invitations.length === 0 ? (
+      {studyInvitations.length > 0 && (
+        <ul className="invitations" aria-label="Pozivi na učenje">
+          {studyInvitations.map((invitation) => (
+            <li key={`study-${invitation.id}`} className="invitation">
+              <p className="invitation__title">
+                <strong>{invitation.senderUsername}</strong> te poziva na zajedničko učenje
+              </p>
+              {invitation.message && <p className="invitation__message">„{invitation.message}”</p>}
+              <span className="invitation__actions">
+                <button type="button" onClick={() => respond(invitation, acceptStudyInvitation, `study-${invitation.id}`)}
+                  disabled={busyId === `study-${invitation.id}`}>
+                  Prihvati
+                </button>
+                <button type="button" className="invitation__reject"
+                  onClick={() => respond(invitation, rejectStudyInvitation, `study-${invitation.id}`)}
+                  disabled={busyId === `study-${invitation.id}`}>
+                  Odbij
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {invitations.length === 0 && studyInvitations.length === 0 && (
         <p className="sidebar-section__empty">Nemaš pozivnica.</p>
-      ) : (
-        <ul className="invitations" aria-label="Pozivnice">
+      )}
+
+      {invitations.length > 0 && (
+        <ul className="invitations" aria-label="Pozivnice u sobe">
           {invitations.map((invitation) => (
             <li key={invitation.id} className="invitation">
               <p className="invitation__title">
@@ -84,11 +131,11 @@ function InvitationsPanel({ userId }) {
               {invitation.status === 'PENDING' ? (
                 <span className="invitation__actions">
                   <button type="button" onClick={() => respond(invitation, acceptInvitation)}
-                    disabled={busyId === invitation.id}>
+                    disabled={busyId === `room-${invitation.id}`}>
                     Prihvati
                   </button>
                   <button type="button" className="invitation__reject"
-                    onClick={() => respond(invitation, rejectInvitation)} disabled={busyId === invitation.id}>
+                    onClick={() => respond(invitation, rejectInvitation)} disabled={busyId === `room-${invitation.id}`}>
                     Odbij
                   </button>
                 </span>

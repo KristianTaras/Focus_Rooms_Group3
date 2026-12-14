@@ -1,0 +1,80 @@
+.recommendations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recommendations__basis {
+  padding: 6px 8px;
+  font-size: 14px;
+}
+
+.recommendations__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recommendation-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-shell);
+}
+
+.recommendation-card__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.recommendation-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.recommendation-card__name,
+.recommendation-card__reason {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recommendation-card__reason {
+  white-space: normal;
+}
+
+.recommendation-card__name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.recommendation-card__reason {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.recommendation-card__invite {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.recommendation-card__sent {
+  flex-shrink: 0;
+  color: var(--color-success);
+  font-size: 13px;
+  font-weight: 600;
+}

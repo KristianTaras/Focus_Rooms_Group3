@@ -89,3 +89,10 @@
 .invitation__link:hover {
   text-decoration: underline;
 }
+
+.invitation__message {
+  margin: 0;
+  font-size: 13px;
+  font-style: italic;
+  opacity: 0.85;
+}
