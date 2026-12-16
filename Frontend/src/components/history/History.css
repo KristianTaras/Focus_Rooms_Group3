@@ -146,6 +146,31 @@
   text-decoration: none;
 }
 
+.admin-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.admin-toolbar select {
+  width: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.admin-table th {
+  font-size: 14px;
+  color: var(--color-text-muted);
 .record-actions {
   display: flex;
   flex-wrap: wrap;

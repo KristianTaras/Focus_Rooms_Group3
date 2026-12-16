@@ -26,6 +26,14 @@ public class User {
     @ColumnDefault("'ACTIVE'")
     private AccountStatus status = AccountStatus.ACTIVE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @ColumnDefault("'USER'")
+    private UserRole role = UserRole.USER;
+
+    public UserRole getRole() { return role; }
+    public void setRole(UserRole role) { this.role = role; }
+
     public Long getId() { return id; }
     public void setId(long id) { this.id = id; }
 

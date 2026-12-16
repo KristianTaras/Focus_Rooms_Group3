@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { useAuth } from '../../context/authContext'
 import Sidebar from './Sidebar'
 import './AppLayout.css'
 
@@ -12,12 +13,17 @@ const NAV_ITEMS = [
 ]
 
 function AppLayout() {
+  const { user } = useAuth()
+  const navItems = user?.role === 'ADMIN'
+    ? [...NAV_ITEMS, { to: '/admin/sobe', label: 'Sve sobe' }]
+    : NAV_ITEMS
+
   return (
     <div className="app-layout">
       <header className="app-topbar">
         <span className="app-topbar__brand">Focus Rooms</span>
         <nav className="app-topbar__nav">
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end}
               className={({ isActive }) => `app-topbar__link${isActive ? ' is-active' : ''}`}>
               {item.label}
