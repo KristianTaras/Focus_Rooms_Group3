@@ -171,4 +171,51 @@
 .admin-table th {
   font-size: 14px;
   color: var(--color-text-muted);
+.record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.record-actions a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.share-note {
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.share-note__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.share-note__option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.share-note__option input {
+  width: auto;
+}
+
+.share-note__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.share-note__actions select {
+  width: auto;
 }
