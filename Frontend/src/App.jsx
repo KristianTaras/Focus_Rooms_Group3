@@ -12,6 +12,7 @@ import SettingsPage from './pages/SettingsPage'
 import FindPeoplePage from './pages/FindPeoplePage'
 import HistoryPage from './pages/HistoryPage'
 import RoomRecordPage from './pages/RoomRecordPage'
+import AdminRoomsPage from './pages/AdminRoomsPage'
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
               <Route path="povijest/:roomId" element={<RoomRecordPage />} />
               <Route path="sobe/nova" element={<NewRoomPage />} />
               <Route path="sobe/:roomId" element={<RoomPage />} />
+              <Route path="admin/sobe" element={<AdminRoomsPage />} />
             </Route>
           </Route>
 
